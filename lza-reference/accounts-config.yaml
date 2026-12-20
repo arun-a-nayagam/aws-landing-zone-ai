@@ -1,0 +1,19 @@
+# Illustrative: LZA accounts-config.yaml (matches modules/foundation)
+mandatoryAccounts:
+  - name: Management
+    description: Organization management account
+    email: management@example.com
+    organizationalUnit: Root
+  - name: LogArchive
+    description: Central, locked-down log storage
+    email: logs@example.com
+    organizationalUnit: Security
+  - name: Audit
+    description: Security tooling (GuardDuty admin, AI response pipeline)
+    email: audit@example.com
+    organizationalUnit: Security
+workloadAccounts:
+  - name: Dev
+    description: Workload account used as the demo "victim"
+    email: dev@example.com
+    organizationalUnit: Workloads

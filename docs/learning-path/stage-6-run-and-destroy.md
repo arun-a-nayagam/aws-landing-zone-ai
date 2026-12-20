@@ -1,0 +1,48 @@
+# Stage 6: run it, then tear it down
+
+## The three triggers
+
+| Command | What happens | How long |
+|---|---|---|
+| `./demo/trigger.sh simulate` | Starts the workflow with a realistic finding about **your real instance**. Real Claude decision, real containment. | seconds |
+| `./demo/trigger.sh live` | The instance really looks up the C2 test domain, so GuardDuty raises a real finding. | 5–15 min, then seconds |
+| `./demo/trigger.sh sample` | GuardDuty's built-in sample. The resources are fake, so it's a dry run. | seconds |
+
+Before showing it to someone, run `live` about 15 minutes ahead so a real GuardDuty finding has already
+been handled and is in the table and your inbox. Use `simulate` for the on-screen run, and start
+`python3 demo/watch.py` **before** you trigger (it only shows decisions made after it starts).
+
+## Trying suspend_account
+
+Set `allow_suspend = true` in `terraform.tfvars` and apply. Claude only picks it for account-level
+compromise, so to see it, edit the simulate event's `type` to something like
+`UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS`. Afterwards, `undo.py`
+moves Dev back. While Dev is in Suspended, only the break-glass role works there.
+
+## Destroy (~5–10 min)
+
+```bash
+cd deployments/dev/demo && terraform destroy
+```
+Left in place on purpose:
+- **Evidence snapshots** (EC2 → Snapshots, tag `ai-remediation-finding`). They cost pennies. Delete them by hand.
+- The **foundation** and **baseline** layers. They cost about £0 and are protected.
+
+If destroy stops with `cannot delete the given member account ID since it is still associated`,
+unlink Dev from Audit's GuardDuty first, then run `terraform destroy` again:
+```bash
+DET=$(aws guardduty list-detectors --profile demo-audit --query 'DetectorIds[0]' --output text)
+aws guardduty disassociate-members --profile demo-audit --detector-id $DET --account-ids <dev-account-id>
+```
+
+Deleting the Lambda's network interfaces can occasionally add a few minutes to the VPC destroy. That's normal.
+
+## Cost
+
+| | Cost |
+|---|---|
+| Foundation + baseline, always on | ~£0 (org trail's first copy is free; S3 is pennies) |
+| Demo while up | ~£0.05/hour (VPC endpoint in 2 AZs, t3.micro, public IPv4) |
+| Each Claude decision | < 1p |
+| GuardDuty | free for 30 days, then pennies for an idle demo |
+| Demo forgotten for a month | ~£25 (which is why the budget alert is there) |

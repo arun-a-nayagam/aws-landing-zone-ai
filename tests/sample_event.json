@@ -1,0 +1,30 @@
+{
+  "version": "0",
+  "id": "example-event-id",
+  "detail-type": "GuardDuty Finding",
+  "source": "aws.guardduty",
+  "account": "222222222222",
+  "time": "2026-01-01T12:00:00Z",
+  "region": "eu-west-2",
+  "detail": {
+    "id": "example-finding-id",
+    "type": "Backdoor:EC2/C&CActivity.B!DNS",
+    "title": "Command and Control server domain name queried by EC2 instance i-REPLACED.",
+    "description": "EC2 instance is querying a domain name associated with a known Command & Control server.",
+    "severity": 8,
+    "accountId": "333333333333",
+    "region": "eu-west-2",
+    "resource": {
+      "resourceType": "Instance",
+      "instanceDetails": {
+        "instanceId": "i-REPLACED",
+        "tags": [{"key": "Name", "value": "ai-remediation-demo-victim"}],
+        "iamInstanceProfile": {"arn": "arn:aws:iam::333333333333:instance-profile/demo-target"}
+      }
+    },
+    "service": {
+      "action": {"actionType": "DNS_REQUEST", "dnsRequestAction": {"domain": "guarddutyc2activityb.com"}},
+      "additionalInfo": {}
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Copy to backend.hcl (git ignores it) and fill in.
+# Both deployments keep their Terraform state in this one S3 bucket in the Management account.
+bucket  = "CHANGE-ME-tf-state-bucket-name"
+region  = "eu-west-2"
+profile = "demo-management"

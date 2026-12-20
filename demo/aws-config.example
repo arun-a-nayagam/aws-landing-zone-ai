@@ -1,0 +1,14 @@
+# Add these to ~/.aws/config (fill in the two account ids from: terraform output in deployments/dev/foundation).
+# "demo-management" is your normal login to the Management account.
+# The other two hop from it into the new accounts through OrganizationAccountAccessRole,
+# so you never need separate users or passwords for them.
+
+[profile demo-audit]
+source_profile = demo-management
+role_arn       = arn:aws:iam::AUDIT_ACCOUNT_ID:role/OrganizationAccountAccessRole
+region         = eu-west-2
+
+[profile demo-dev]
+source_profile = demo-management
+role_arn       = arn:aws:iam::DEV_ACCOUNT_ID:role/OrganizationAccountAccessRole
+region         = eu-west-2

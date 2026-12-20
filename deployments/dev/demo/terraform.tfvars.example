@@ -1,0 +1,4 @@
+aws_profile   = "demo-management"
+state_bucket  = "CHANGE-ME-tf-state-bucket-name"
+alert_email   = "you@example.com"
+allow_suspend = false

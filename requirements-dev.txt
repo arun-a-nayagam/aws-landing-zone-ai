@@ -1,0 +1,4 @@
+boto3
+botocore[crt]   # needed for profiles that use "aws login"
+pytest
+moto[ec2,iam,sts]

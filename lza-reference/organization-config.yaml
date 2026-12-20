@@ -1,0 +1,22 @@
+# Illustrative: LZA organization-config.yaml (matches modules/foundation)
+enable: true
+organizationalUnits:
+  - name: Security
+  - name: Workloads
+  - name: Suspended
+    ignore: true          # not managed/enrolled; only holds quarantined accounts
+serviceControlPolicies:
+  - name: SuspendedDenyAll
+    description: Deny everything except the break-glass role
+    policy: service-control-policies/suspended-deny-all.json
+    type: customerManaged
+    deploymentTargets:
+      organizationalUnits:
+        - Suspended
+  - name: WorkloadsProtectSecurity
+    description: No leaving the org, no disabling GuardDuty
+    policy: service-control-policies/workloads-protect-security.json
+    type: customerManaged
+    deploymentTargets:
+      organizationalUnits:
+        - Workloads

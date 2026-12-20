@@ -1,0 +1,4 @@
+aws_profile       = "demo-management"
+log_archive_email = "you+logs@example.com"
+audit_email       = "you+audit@example.com"
+dev_email         = "you+dev@example.com"

@@ -1,0 +1,68 @@
+{
+  "Comment": "GuardDuty finding -> Claude decides -> code acts -> record -> alert",
+  "StartAt": "Decide",
+  "States": {
+    "Decide": {
+      "Comment": "Ask Claude to pick from the playbook menu",
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "${decide_arn}", "Payload.$": "$" },
+      "OutputPath": "$.Payload",
+      "Retry": [{ "ErrorEquals": ["Lambda.TooManyRequestsException", "Lambda.ServiceException"], "MaxAttempts": 2, "IntervalSeconds": 1 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure" }],
+      "Next": "Act"
+    },
+    "Act": {
+      "Comment": "Run the chosen actions, inside the guardrails",
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "${act_arn}", "Payload.$": "$" },
+      "OutputPath": "$.Payload",
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure" }],
+      "Next": "Record"
+    },
+    "Record": {
+      "Comment": "Audit log: one DynamoDB row per finding",
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Parameters": {
+        "TableName": "${table_name}",
+        "Item": {
+          "finding_id": { "S.$": "$.finding.id" },
+          "contained_at": { "S.$": "$.timings.contained_at" },
+          "detected_at": { "S.$": "$.timings.detected_at" },
+          "seconds_to_contain": { "N.$": "$.timings.seconds_to_contain" },
+          "finding_type": { "S.$": "$.finding.type" },
+          "account_id": { "S.$": "$.finding.account_id" },
+          "decided_by": { "S.$": "$.decision.decided_by" },
+          "reason": { "S.$": "$.decision.reason" },
+          "record": { "S.$": "States.JsonToString($)" }
+        }
+      },
+      "ResultPath": null,
+      "Next": "Notify"
+    },
+    "Notify": {
+      "Comment": "Tell the humans AFTER the fact",
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${topic_arn}",
+        "Subject": "AI remediation: finding contained",
+        "Message.$": "$.summary_text"
+      },
+      "End": true
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${topic_arn}",
+        "Subject": "AI remediation FAILED - human needed",
+        "Message.$": "States.JsonToString($)"
+      },
+      "Next": "Failed"
+    },
+    "Failed": { "Type": "Fail" }
+  }
+}

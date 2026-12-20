@@ -1,0 +1,51 @@
+# Stage 2: central logging and account baselines
+
+**Read:** `modules/log-archive/main.tf`, `modules/org-trail/main.tf`, `modules/account-baseline/main.tf`,
+`deployments/dev/baseline/main.tf`
+
+## What you're building
+
+- An **S3 bucket in LogArchive**: versioned, encrypted, private, HTTPS only. Its bucket policy
+  lets only *our* trail and *our* Config recorders write to it.
+- **One organization CloudTrail** in Management that records every API call in every account and
+  every region, and writes signed digest files so tampering can be detected.
+- **The same safe defaults in every account**: EBS encrypted by default, S3 public access blocked,
+  a strong password policy, and IAM Access Analyzer.
+
+This stage introduces **several providers in one deployment**. See
+[../02-terraform-new-bits.md](../02-terraform-new-bits.md#provider-aliases).
+
+## Apply
+
+```bash
+cd deployments/dev/baseline
+cp terraform.tfvars.example terraform.tfvars     # profile, state bucket, a unique log bucket name
+terraform init -backend-config=../../backend.hcl
+terraform apply                                  # ~3 min
+```
+
+## Verify
+
+- Switch role into LogArchive → S3 → your bucket → `AWSLogs/<org-id>/` should fill up within about 15 minutes.
+- Management → **CloudTrail → Trails**: `org-trail`, *Organization trail: Yes*.
+- `aws ec2 get-ebs-encryption-by-default --profile demo-dev --region eu-west-2` returns `true`.
+- In Dev's console, open CloudTrail. You can **see** the org trail but you **can't** stop or delete it.
+
+## Change it yourself
+
+**Add a baseline:** make **IMDSv2 the default** for new EC2 instances in every account:
+
+```hcl
+# modules/account-baseline/main.tf
+resource "aws_ec2_instance_metadata_defaults" "this" {
+  http_tokens = "required"
+}
+```
+Apply. One module change goes to all three accounts, and the plan shows 3 to add. That is the
+point of a baseline module.
+
+## Check your understanding
+
+1. Why is the log bucket in its own account, and not in Audit?
+2. What does `enable_log_file_validation` let you prove?
+3. Why is `module "account-baseline"` called three times, and not once with a loop?

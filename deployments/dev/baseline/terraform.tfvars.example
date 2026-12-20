@@ -1,0 +1,3 @@
+aws_profile     = "demo-management"
+state_bucket    = "CHANGE-ME-tf-state-bucket-name"
+log_bucket_name = "CHANGE-ME-org-logs-bucket-name"

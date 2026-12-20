@@ -1,0 +1,16 @@
+# Illustrative: LZA global-config.yaml (matches modules/org-trail, modules/log-archive)
+homeRegion: eu-west-2
+enabledRegions:
+  - eu-west-2
+managementAccountAccessRole: AWSControlTowerExecution
+cloudwatchLogRetentionInDays: 30
+controlTower:
+  enable: true
+logging:
+  account: LogArchive
+  cloudtrail:
+    enable: true
+    organizationTrail: true
+  sessionManager:
+    sendToCloudWatchLogs: false
+    sendToS3: true
