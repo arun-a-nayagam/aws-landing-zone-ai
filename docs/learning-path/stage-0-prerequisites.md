@@ -58,5 +58,25 @@ aws s3api get-bucket-versioning --bucket <unique-name> --profile demo-management
 ## Check your understanding
 
 1. Why use an IAM user and not root for day-to-day work?
+
+   <details><summary>Answer</summary>
+
+   Root can do everything, including closing the account and changing billing, and IAM policies can't limit it. An IAM user can be given only what it needs, its access can be revoked, and its actions show up under its own name in CloudTrail. Keep root, with MFA, for the few tasks that need it.
+
+   </details>
+
 2. Why is versioning on for the state bucket?
+
+   <details><summary>Answer</summary>
+
+   The state file is Terraform's only record of what it built. If it's overwritten by a bad apply or deleted by accident, versioning lets you restore the previous copy instead of importing every resource again.
+
+   </details>
+
 3. What does `aws login` give you that an access key doesn't?
+
+   <details><summary>Answer</summary>
+
+   Short-lived credentials that expire on their own, tied to your console sign-in and MFA. There's no long-lived secret on disk that could leak or be committed to git.
+
+   </details>

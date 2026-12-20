@@ -46,5 +46,25 @@ to the `rules` map in `modules/config-rules/variables.tf` and apply.
 ## Check your understanding
 
 1. GuardDuty spotted a DNS lookup with no agent on the instance. Where did it get the data from?
-2. What's the difference between a Config rule and an SCP? (Detective versus preventive.)
+
+   <details><summary>Answer</summary>
+
+   From data AWS already has: the VPC's DNS query logs, VPC Flow Logs and CloudTrail. GuardDuty reads them directly inside AWS, so you don't install an agent or switch those logs on yourself.
+
+   </details>
+
+2. What's the difference between a Config rule and an SCP?
+
+   <details><summary>Answer</summary>
+
+   An SCP stops an action before it happens (preventive). A Config rule notices a bad configuration after it exists and marks it non-compliant (detective). You want both: SCPs for the things that must never happen, Config for everything else you want to watch.
+
+   </details>
+
 3. Why does the victim have `ignore_changes = [vpc_security_group_ids, tags]`?
+
+   <details><summary>Answer</summary>
+
+   The pipeline changes the instance's security groups and tags when it quarantines it. Without `ignore_changes`, the next `terraform apply` would see that as drift and quietly undo the containment.
+
+   </details>

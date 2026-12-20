@@ -47,5 +47,25 @@ point of a baseline module.
 ## Check your understanding
 
 1. Why is the log bucket in its own account, and not in Audit?
+
+   <details><summary>Answer</summary>
+
+   Separation of duties. The people and tools that run security tooling in Audit shouldn't also be able to change the evidence. If any other account, Audit included, is compromised, the logs in Log Archive are still intact.
+
+   </details>
+
 2. What does `enable_log_file_validation` let you prove?
+
+   <details><summary>Answer</summary>
+
+   That log files haven't been changed or deleted since CloudTrail wrote them. CloudTrail writes a signed digest file every hour, and `aws cloudtrail validate-logs` checks the logs against it.
+
+   </details>
+
 3. Why is `module "account-baseline"` called three times, and not once with a loop?
+
+   <details><summary>Answer</summary>
+
+   Each call has to use a different provider (one per account), and Terraform can't choose a provider dynamically inside `for_each` or `count`. So the module is called once per account, each with its own `providers = { aws = aws.<account> }`.
+
+   </details>

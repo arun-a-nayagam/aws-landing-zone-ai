@@ -6,7 +6,7 @@ Every stage follows the same pattern:
 2. **Apply** that stage yourself.
 3. **Verify** in the console and the CLI. Each stage says exactly what you should see.
 4. **Change it yourself**: one small exercise that makes you edit the code and watch the effect.
-5. **Check your understanding**: three questions. If you can answer them without looking, you understand the stage.
+5. **Check your understanding**: three questions, with the answers folded underneath. Try each one before opening the answer.
 
 | Stage | What you build | Layer | Time |
 |---|---|---|---|

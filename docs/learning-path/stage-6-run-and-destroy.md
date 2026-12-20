@@ -46,3 +46,29 @@ Deleting the Lambda's network interfaces can occasionally add a few minutes to t
 | Each Claude decision | < 1p |
 | GuardDuty | free for 30 days, then pennies for an idle demo |
 | Demo forgotten for a month | ~£25 (which is why the budget alert is there) |
+
+## Check your understanding
+
+1. Why does `terraform destroy` in the demo folder leave the organization and logging alone?
+
+   <details><summary>Answer</summary>
+
+   Each layer has its own state file. The demo layer only knows about its own resources, and reads the foundation and baseline through `terraform_remote_state` without owning them.
+
+   </details>
+
+2. Why must Dev be unlinked from GuardDuty before the member can be deleted?
+
+   <details><summary>Answer</summary>
+
+   For organization members, AWS refuses to delete a member that's still associated, so security tooling can't be switched off in one step. `disassociate-members` comes first.
+
+   </details>
+
+3. What still costs money after the demo is destroyed?
+
+   <details><summary>Answer</summary>
+
+   Almost nothing: the org CloudTrail (first copy free), a few pence of S3 storage, GuardDuty in Audit after its 30-day trial, and any evidence snapshots you didn't delete.
+
+   </details>

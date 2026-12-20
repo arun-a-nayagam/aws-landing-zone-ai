@@ -48,5 +48,25 @@ resilience for a demo? (Change it back afterwards.)
 ## Check your understanding
 
 1. Without NAT, how does the Lambda reach Bedrock?
+
+   <details><summary>Answer</summary>
+
+   Through the interface VPC endpoint. With private DNS on, the normal Bedrock hostname resolves to the endpoint's private IP addresses inside the VPC, so traffic stays on AWS's network and the code needs no special settings.
+
+   </details>
+
 2. Why have two security groups (`-lambda` and `-endpoints`) and not one?
+
+   <details><summary>Answer</summary>
+
+   Each controls one direction. The Lambda's group only allows HTTPS out; the endpoint's group only accepts HTTPS from the Lambda's group. Referencing a group rather than an IP range means only that Lambda can use the endpoint, even if other things are added to the VPC later.
+
+   </details>
+
 3. When would you choose a NAT gateway instead?
+
+   <details><summary>Answer</summary>
+
+   When the code needs many outside services or the internet itself, such as third-party APIs or package downloads. A NAT gateway costs about £25 a month and opens a route to the whole internet; an endpoint costs pennies per hour and reaches one service.
+
+   </details>

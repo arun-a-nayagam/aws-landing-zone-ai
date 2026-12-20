@@ -73,6 +73,26 @@ Now copy the profiles from `demo/aws-config.example` into `~/.aws/config` and fi
 
 ## Check your understanding
 
-1. What's the difference between an SCP and an IAM policy? (An SCP never *grants* anything. It sets the maximum an account can do, even for that account's admins.)
+1. What's the difference between an SCP and an IAM policy?
+
+   <details><summary>Answer</summary>
+
+   An IAM policy grants permissions to a user or role. An SCP grants nothing: it caps what *any* principal in the account can do, admins and root included. An action is allowed only if both the SCPs and the IAM policies allow it.
+
+   </details>
+
 2. Why doesn't the deny-all SCP block `OrganizationAccountAccessRole`?
+
+   <details><summary>Answer</summary>
+
+   The deny statement has a condition, `ArnNotLike aws:PrincipalArn = .../OrganizationAccountAccessRole`, so that role is excluded. It's the break-glass way back into a suspended account: without it, nobody could get in to investigate or move the account back.
+
+   </details>
+
 3. Why are the accounts never destroyed?
+
+   <details><summary>Answer</summary>
+
+   Closing an AWS account is slow (it stays suspended for 90 days) and you can't reuse its email address. The accounts cost nothing while empty, so they're kept, protected by `prevent_destroy`, and only the demo layer is built and destroyed.
+
+   </details>
