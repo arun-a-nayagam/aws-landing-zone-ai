@@ -12,7 +12,7 @@ Every stage follows the same pattern:
 |---|---|---|---|
 | [0](stage-0-prerequisites.md) | Laptop tools, Management account, state bucket | one-off | 20 min |
 | [1](stage-1-organization.md) | Organization, OUs, SCPs, three accounts | foundation (kept) | 30 min |
-| [2](stage-2-logging-and-baseline.md) | Log Archive bucket, org CloudTrail, GuardDuty admin, account baselines | baseline | 20 min |
+| [2](stage-2-logging-and-baseline.md) | Log Archive bucket, org CloudTrail, account baselines | baseline (kept) | 20 min |
 | [3](stage-3-detection.md) | Victim EC2, GuardDuty, Config rules | demo (on demand) | 20 min |
 | [4](stage-4-private-network-and-bedrock.md) | Private VPC, Bedrock endpoint | demo | 15 min |
 | [5](stage-5-response-pipeline.md) | EventBridge, Step Functions, Lambdas, audit log, alerts | demo | 30 min |

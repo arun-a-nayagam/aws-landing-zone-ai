@@ -22,7 +22,7 @@ terraform apply -target=module.target -target=module.guardduty -target=module.co
 ```
 (`-target` is only for learning one piece at a time. Normally you just run `terraform apply`.)
 
-**Why Terraform doesn't create GuardDuty in Audit:** when stage 2 made Audit the GuardDuty
+**Why Terraform doesn't create GuardDuty in Audit:** when stage 1 made Audit the GuardDuty
 administrator, AWS switched GuardDuty on there by itself, and it won't delete it while Audit holds
 that role. So `modules/guardduty` only *looks it up* with a `data` block and links Dev to it.
 

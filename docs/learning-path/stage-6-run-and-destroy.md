@@ -24,13 +24,15 @@ moves Dev back. While Dev is in Suspended, only the break-glass role works there
 ```bash
 cd deployments/dev/demo && terraform destroy
 ```
-Destroy also cleans up two things Terraform didn't create itself, using destroy-time commands
-and your CLI profiles:
-- It unlinks Dev from Audit's GuardDuty first (`modules/guardduty`, profile `demo-audit`).
-- It deletes the **evidence snapshots** the Act Lambda took (`modules/target`, profile `demo-dev`).
-  A real system would keep evidence; this is a demo, so it leaves nothing behind.
+Destroy also deletes the **evidence snapshots** the Act Lambda took (EC2 → Snapshots, tag
+`ai-remediation-finding`). Terraform didn't create them, so a destroy-time command in `modules/target`
+deletes them with your `demo-dev` CLI profile. A real system would keep evidence; this is a demo, so
+it leaves nothing behind.
 
-The foundation and baseline stay, so you can build the demo again later. If it still stops with
+Left in place on purpose: the **foundation** and **baseline** layers. They cost about £0 and are protected.
+
+Destroy unlinks Dev from Audit's GuardDuty for you first (a destroy-time command in
+`modules/guardduty`, using your `demo-audit` CLI profile). If it still stops with
 `cannot delete the given member account ID since it is still associated`, unlink by hand and run
 `terraform destroy` again:
 ```bash
@@ -40,31 +42,14 @@ aws guardduty disassociate-members --profile demo-audit --detector-id $DET --acc
 
 Deleting the Lambda's network interfaces can occasionally add a few minutes to the VPC destroy. That's normal.
 
-## Destroy everything (cost: £0)
-
-When you've finished with the demo for good, destroy the baseline too:
-```bash
-cd deployments/dev/baseline && terraform destroy
-```
-This removes the org CloudTrail, **empties and deletes the log bucket** (`force_destroy`, which a
-real log archive would never allow), removes Audit as GuardDuty admin and then **turns GuardDuty off
-in Audit** (`modules/guardduty-admin`), and resets the account defaults. If it stops with
-`BucketNotEmpty`, CloudTrail wrote one last file during the destroy: run it again.
-
-What's left is the foundation: the organization, OUs, SCPs and the three accounts. They cost
-nothing. The accounts are protected (`prevent_destroy`) because closing one takes 90 days; close
-them by hand in the console if you want them gone. The small Terraform state bucket in Management
-holds a few KB, which rounds to £0.00.
-
 ## Cost
 
 | | Cost |
 |---|---|
-| Foundation | £0 |
-| Baseline | ~£0 (org trail's first copy is free; S3 is pennies). £0 once destroyed |
+| Foundation + baseline, always on | ~£0 (org trail's first copy is free; S3 is pennies) |
 | Demo while up | ~£0.05/hour (VPC endpoint in 2 AZs, t3.micro, public IPv4) |
 | Each Claude decision | < 1p |
-| GuardDuty | free for 30 days, then pennies for an idle setup. Off once the baseline is destroyed |
+| GuardDuty | free for 30 days, then pennies for an idle demo |
 | Demo forgotten for a month | ~£25 (which is why the budget alert is there) |
 
 ## Check your understanding
@@ -85,10 +70,10 @@ holds a few KB, which rounds to £0.00.
 
    </details>
 
-3. What still costs money after the demo is destroyed, and how do you get to £0?
+3. What still costs money after the demo is destroyed?
 
    <details><summary>Answer</summary>
 
-   Almost nothing: a few pence of S3 storage for the logs, and GuardDuty in Audit after its 30-day trial. Destroying the baseline removes both: the log bucket is emptied and deleted, and GuardDuty in Audit is turned off.
+   Almost nothing: the org CloudTrail (first copy free), a few pence of S3 storage, GuardDuty in Audit after its 30-day trial, but nothing from the demo layer.
 
    </details>

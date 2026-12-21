@@ -1,7 +1,7 @@
 # Stage 2: central logging and account baselines
 
-**Read:** `modules/log-archive/main.tf`, `modules/org-trail/main.tf`, `modules/guardduty-admin/main.tf`,
-`modules/account-baseline/main.tf`, `deployments/dev/baseline/main.tf`
+**Read:** `modules/log-archive/main.tf`, `modules/org-trail/main.tf`, `modules/account-baseline/main.tf`,
+`deployments/dev/baseline/main.tf`
 
 ## What you're building
 
@@ -9,8 +9,6 @@
   lets only *our* trail and *our* Config recorders write to it.
 - **One organization CloudTrail** in Management that records every API call in every account and
   every region, and writes signed digest files so tampering can be detected.
-- **Audit as GuardDuty's administrator**, so findings from every account land in Audit. AWS switches
-  GuardDuty on in Audit by itself when you do this.
 - **The same safe defaults in every account**: EBS encrypted by default, S3 public access blocked,
   a strong password policy, and IAM Access Analyzer.
 
@@ -25,12 +23,6 @@ cp terraform.tfvars.example terraform.tfvars     # profile, state bucket, a uniq
 terraform init -backend-config=../../backend.hcl
 terraform apply                                  # ~3 min
 ```
-
-### If the apply stops with an error
-
-- **`BadRequestException` on `aws_guardduty_organization_admin_account`**: the Audit account was only
-  just created and AWS hasn't finished setting it up. Wait about 5 minutes and run `terraform apply`
-  again. Terraform only retries the one missing resource.
 
 ## Verify
 
