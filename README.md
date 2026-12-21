@@ -28,7 +28,7 @@ code decides what it is allowed to do.
 | Action | Tier | What it does | Undo |
 |---|---|---|---|
 | `notify_only` | 0 | Log and alert only | n/a |
-| `snapshot_volumes` | 1 | EBS snapshots kept as evidence | Kept on purpose |
+| `snapshot_volumes` | 1 | EBS snapshots kept as evidence | Kept until the demo is destroyed |
 | `quarantine_instance` | 2 | Swap security groups for an empty "ai-quarantine" group | Put the old groups back |
 | `revoke_role_sessions` | 2 | Deny all credentials issued before now on the instance role | Remove the policy |
 | `block_ip` | 2 | Deny the attacker IP on the subnet's network ACL | Delete the rule |
@@ -50,7 +50,7 @@ Nothing on the menu deletes or terminates anything.
 | Layer | Folder | Lifetime | Cost when idle |
 |---|---|---|---|
 | Foundation: Organization, OUs, SCPs, Log Archive + Audit + Dev accounts | `deployments/dev/foundation` | Built once, kept | ~£0 |
-| Baseline: central log bucket, org CloudTrail, per-account defaults | `deployments/dev/baseline` | Built once, kept | ~£0 |
+| Baseline: central log bucket, org CloudTrail, GuardDuty admin, per-account defaults | `deployments/dev/baseline` | Kept while you use the demo; destroy when finished | ~£0 |
 | Demo: GuardDuty, Config rules, private network, EC2, Step Functions, Lambdas, audit log | `deployments/dev/demo` | `apply` / `destroy` on demand (~5–10 min each) | £0 once destroyed (~£0.05/hour while up) |
 
 The controls come in three kinds: **preventive** (SCPs), **detective** (GuardDuty and Config rules), and
@@ -74,7 +74,8 @@ built and torn down on demand.
 
 **Know before you apply:**
 - The three member accounts are **permanent**. Terraform won't delete them (`prevent_destroy`), and
-  closing an AWS account takes 90 days. The foundation and baseline layers cost about £0 when idle.
+  closing an AWS account takes 90 days. The foundation and baseline layers cost about £0 when idle,
+  and destroying the baseline as well brings it to £0 (see stage 6).
 - The demo layer costs about £0.05 an hour while it's up. **Destroy it when you're done**, and set
   an AWS Budget alert. Left running for a month, it costs about £25.
 - GuardDuty is free for 30 days per account, then costs pennies a month for an idle setup.
@@ -84,9 +85,10 @@ built and torn down on demand.
 
 ```
 modules/                 reusable building blocks (main.tf / variables.tf / outputs.tf each)
-  foundation/            Organization, OUs, SCPs, accounts, GuardDuty admin
+  foundation/            Organization, OUs, SCPs, accounts
   log-archive/           Log Archive: central, locked-down log bucket
   org-trail/             Management: organization-wide CloudTrail
+  guardduty-admin/       makes Audit GuardDuty's admin; turns it off again on destroy
   account-baseline/      safe defaults applied to every member account
   config-rules/          Dev: AWS Config recorder + managed rules (detective controls)
   guardduty/             links Dev to GuardDuty in Audit (the admin)
@@ -96,7 +98,7 @@ modules/                 reusable building blocks (main.tf / variables.tf / outp
   org-mover/             Management: role that can only move accounts to Suspended
 deployments/dev/
   foundation/            layer 1: organization + accounts (kept)
-  baseline/              layer 1b: logging + baselines (kept)
+  baseline/              layer 1b: logging, GuardDuty admin, baselines
   demo/                  layer 2: on demand, across three accounts
 lambdas/                 Python: decide.py (Claude), act.py (guardrails + playbooks), playbooks.py (the menu)
 demo/                    trigger.sh, watch.py (on-screen timer), undo.py

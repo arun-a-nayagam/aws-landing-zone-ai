@@ -4,6 +4,7 @@
 #   3. the executor role that the act Lambda (in Audit) assumes to make changes here
 
 data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
 
 # Latest Amazon Linux 2023 image, looked up from AWS's public parameter (no hard-coded AMI id).
 data "aws_ssm_parameter" "al2023" {
@@ -218,4 +219,28 @@ resource "aws_iam_role_policy" "executor" {
 # Its findings are forwarded to the Audit account (see modules/guardduty).
 resource "aws_guardduty_detector" "this" {
   enable = true
+}
+
+# ---------------------------------------------------------------- clean-up on destroy
+
+# The act Lambda takes evidence snapshots at run time, so Terraform never created them
+# and would leave them behind (a few pence a month each). This deletes them on destroy,
+# so a torn-down demo costs nothing. A real system would KEEP evidence for its retention
+# period, in a separate forensics account.
+# Same pattern as modules/guardduty: a destroy-time command, values read from self.input.
+resource "terraform_data" "delete_evidence_snapshots_on_destroy" {
+  input = {
+    profile = var.cli_profile
+    region  = data.aws_region.current.region
+  }
+
+  provisioner "local-exec" {
+    when    = destroy
+    command = <<-EOT
+      for s in $(aws ec2 describe-snapshots --profile ${self.input.profile} --region ${self.input.region} --owner-ids self --filters Name=tag-key,Values=ai-remediation-finding --query 'Snapshots[].SnapshotId' --output text); do
+        echo "Deleting evidence snapshot $s"
+        aws ec2 delete-snapshot --profile ${self.input.profile} --region ${self.input.region} --snapshot-id $s
+      done
+    EOT
+  }
 }

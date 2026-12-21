@@ -127,12 +127,3 @@ resource "aws_organizations_policy_attachment" "workloads" {
   policy_id = aws_organizations_policy.protect_security.id
   target_id = aws_organizations_organizational_unit.ou["Workloads"].id
 }
-
-# ---------------------------------------------------------------- GuardDuty admin
-
-# Make the Audit account GuardDuty's administrator, so findings from every account land there.
-resource "aws_guardduty_organization_admin_account" "this" {
-  admin_account_id = aws_organizations_account.this[var.security_tooling_account].id
-
-  depends_on = [aws_organizations_organization.this]
-}

@@ -17,7 +17,7 @@ rebuilt and torn down on demand and every resource is visible.
 | Centralised logging: org CloudTrail to Log Archive (`global-config.yaml` → `logging.cloudtrail`) | `modules/org-trail` + `modules/log-archive` | Tamper-resistant audit trail of every API call in every account |
 | Log bucket hardening (KMS, versioning, deny non-TLS, retention) | `modules/log-archive` (SSE-S3 instead of KMS, to keep cost down) | Evidence survives a compromised workload |
 | AWS Config + detective controls (`security-config.yaml` → `awsConfig`) | `modules/config-rules` in Dev | Flags misconfigurations (open SSH, IMDSv1, unencrypted EBS) |
-| GuardDuty, delegated admin = Audit (`security-config.yaml` → `centralSecurityServices`) | `aws_guardduty_organization_admin_account` + `modules/guardduty` | Threat detection from DNS, VPC flow and CloudTrail logs, with no agents |
+| GuardDuty, delegated admin = Audit (`security-config.yaml` → `centralSecurityServices`) | `modules/guardduty-admin` + `modules/guardduty` | Threat detection from DNS, VPC flow and CloudTrail logs, with no agents |
 | Security Hub, delegated admin = Audit | *Not built* (per-check cost). Add `aws_securityhub_*` in Audit | One place for findings from many tools and compliance standards |
 | Account baselines: EBS encryption, S3 public access block, password policy, Access Analyzer | `modules/account-baseline` × every member account | Safe defaults even if someone forgets |
 | Network account, Transit Gateway hub, central egress/inspection (`network-config.yaml`) | *Not built.* Small isolated VPCs instead, with a private VPC endpoint for Bedrock | A TGW and its attachments cost about £30+/month each; this demo doesn't need cross-VPC routing |

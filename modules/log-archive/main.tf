@@ -6,6 +6,11 @@ data "aws_region" "current" {}
 
 resource "aws_s3_bucket" "logs" {
   bucket = var.bucket_name
+
+  # Lets destroy empty the bucket (every object and old version) and then delete it,
+  # so a torn-down demo costs nothing. A real log archive would NEVER set this: it would
+  # keep logs for years and add S3 Object Lock so nobody can delete them.
+  force_destroy = true
 }
 
 resource "aws_s3_bucket_versioning" "logs" {

@@ -32,3 +32,8 @@ variable "executor_role_name" {
   description = "Name of the role the act Lambda assumes in this account"
   default     = "ai-remediation-executor"
 }
+
+variable "cli_profile" {
+  description = "AWS CLI profile for this account. Only used on destroy, to delete the evidence snapshots"
+  default     = "demo-dev"
+}

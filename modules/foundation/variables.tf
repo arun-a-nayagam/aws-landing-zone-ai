@@ -5,8 +5,3 @@ variable "accounts" {
     ou    = string
   }))
 }
-
-variable "security_tooling_account" {
-  description = "Which entry in var.accounts becomes the GuardDuty delegated administrator"
-  default     = "Audit"
-}

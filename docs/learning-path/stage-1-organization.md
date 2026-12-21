@@ -38,9 +38,6 @@ terraform output -json foundation_module_outputs      # note the account ids
   terraform import module.foundation.aws_organizations_organization.this o-xxxxxxxxxx
   terraform plan    # check it doesn't remove anything the org already uses, e.g. sso.amazonaws.com
   ```
-- **`BadRequestException` on `aws_guardduty_organization_admin_account`**: the Audit account was only
-  just created and AWS hasn't finished setting it up. Wait about 5 minutes and run `terraform apply`
-  again. Terraform only retries the one missing resource.
 
 Now copy the profiles from `demo/aws-config.example` into `~/.aws/config` and fill in the ids.
 

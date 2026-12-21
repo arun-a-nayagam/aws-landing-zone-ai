@@ -88,6 +88,7 @@ module "target" {
   subnet_cidr       = "10.30.0.0/26"
   availability_zone = "${var.region}a"
   audit_account_id  = local.audit_id
+  cli_profile       = var.dev_cli_profile # only used by destroy (deletes evidence snapshots)
 }
 
 # Detective guardrails in Dev: AWS Config rules, history saved to the Log Archive bucket.

@@ -29,3 +29,8 @@ variable "audit_cli_profile" {
   description = "AWS CLI profile for the Audit account (from demo/aws-config.example). Used on destroy to unlink Dev from GuardDuty"
   default     = "demo-audit"
 }
+
+variable "dev_cli_profile" {
+  description = "AWS CLI profile for the Dev account (from demo/aws-config.example). Used on destroy to delete evidence snapshots"
+  default     = "demo-dev"
+}

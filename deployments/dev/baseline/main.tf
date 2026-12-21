@@ -1,6 +1,8 @@
-# LAYER 1b: permanent baseline (after the foundation). Cheap, built once, kept.
+# LAYER 1b: baseline (after the foundation). Cheap; keep it while you use the demo.
 #   - central log bucket in Log Archive + organization-wide CloudTrail
+#   - GuardDuty administrator (Audit)
 #   - the same safe defaults in every member account
+# terraform destroy removes all of it, logs included, so nothing is left that costs money.
 
 terraform {
   required_version = ">= 1.10"
@@ -84,6 +86,19 @@ module "org_trail" {
   providers = { aws = aws.management }
 
   bucket_name = module.log_archive.bucket_name
+}
+
+# ---------------------------------------------------------------- GuardDuty administrator
+
+# Audit becomes GuardDuty's admin for the organization. Kept here (not in the foundation)
+# so that destroying the baseline also turns GuardDuty off and leaves nothing that costs money.
+module "guardduty_admin" {
+  source    = "../../../modules/guardduty-admin"
+  providers = { aws = aws.management }
+
+  admin_account_id  = local.accounts["Audit"]
+  region            = var.region
+  audit_cli_profile = var.audit_cli_profile # only used by destroy (see modules/guardduty-admin)
 }
 
 # ---------------------------------------------------------------- the same defaults in every member account

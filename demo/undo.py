@@ -3,7 +3,7 @@ Prove every action is reversible: read the audit record and put things back.
 
     python3 demo/undo.py <finding_id>
 
-Snapshots are kept on purpose (they are evidence). Delete them by hand when finished.
+Snapshots are kept (they are evidence) until the demo is destroyed, which deletes them.
 Uses YOUR admin access (demo-dev / demo-management profiles), not the pipeline's roles.
 """
 import json
