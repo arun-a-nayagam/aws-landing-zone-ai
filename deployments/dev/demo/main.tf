@@ -107,6 +107,8 @@ module "guardduty" {
   member_account_id  = local.dev_id
   member_email       = local.foundation.account_emails["Dev"]
   member_detector_id = module.target.guardduty_detector_id
+  region             = var.region
+  cli_profile        = var.audit_cli_profile # only used by destroy (see modules/guardduty)
 }
 
 module "network" {

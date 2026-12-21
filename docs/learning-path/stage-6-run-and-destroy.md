@@ -28,8 +28,10 @@ Left in place on purpose:
 - **Evidence snapshots** (EC2 → Snapshots, tag `ai-remediation-finding`). They cost pennies. Delete them by hand.
 - The **foundation** and **baseline** layers. They cost about £0 and are protected.
 
-If destroy stops with `cannot delete the given member account ID since it is still associated`,
-unlink Dev from Audit's GuardDuty first, then run `terraform destroy` again:
+Destroy unlinks Dev from Audit's GuardDuty for you first (a destroy-time command in
+`modules/guardduty`, using your `demo-audit` CLI profile). If it still stops with
+`cannot delete the given member account ID since it is still associated`, unlink by hand and run
+`terraform destroy` again:
 ```bash
 DET=$(aws guardduty list-detectors --profile demo-audit --query 'DetectorIds[0]' --output text)
 aws guardduty disassociate-members --profile demo-audit --detector-id $DET --account-ids <dev-account-id>

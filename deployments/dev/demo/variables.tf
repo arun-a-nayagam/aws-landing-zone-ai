@@ -24,3 +24,8 @@ variable "allow_suspend" {
   type        = bool
   default     = false
 }
+
+variable "audit_cli_profile" {
+  description = "AWS CLI profile for the Audit account (from demo/aws-config.example). Used on destroy to unlink Dev from GuardDuty"
+  default     = "demo-audit"
+}
