@@ -2,6 +2,10 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+# Saved plans (terraform plan -out=...) hold every value Terraform knows, including account ids
+*.tfplan
+tfplan
+*.plan
 crash.log
 .build/
 

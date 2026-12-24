@@ -10,7 +10,7 @@
 
 ```bash
 pip install -r requirements-dev.txt
-python3 -m pytest tests          # 14 tests against a fake AWS: proves your Python setup works
+python3 -m pytest tests          # 15 tests against a fake AWS: proves your Python setup works
 ```
 
 ## Management account (console)

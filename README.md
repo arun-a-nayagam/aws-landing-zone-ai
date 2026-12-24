@@ -9,6 +9,14 @@ Why: attackers are starting to use AI too, and an attack that moves at machine s
 a lot of damage while a ticket waits in a queue. Here the AI chooses the response, and the
 code decides what it is allowed to do.
 
+**What's a landing zone?** It's the secure, multi-account starting point an organization builds
+before running anything real on AWS. Instead of one account for everything, accounts are split
+by job: a Management account for billing and policy, a Log Archive account that keeps an audit
+trail nobody else can tamper with, an Audit (security tooling) account, and separate accounts for
+workloads. Guardrails (SCPs), central logging and threat detection apply to every account from day
+one. AWS's own ways to build one are **Control Tower** and the **Landing Zone Accelerator (LZA)**.
+This repo builds the same layout in plain Terraform, then adds an AI-driven response on top.
+
 ```
  Dev account                     Audit account (security tooling)                          Management
  ┌──────────────┐  finding   ┌───────────┐   ┌────────────────── Step Functions ─────────────────────┐
